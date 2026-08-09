@@ -45,11 +45,11 @@ def keep_alive():
 # --- End Flask Keep Alive ---
 
 # --- Configuration ---
-TOKEN = '8996680509:AAHenNkXNcyKadajPkaKZppWK9mvO9w7CxI' # Replace with your actual token
-OWNER_ID = 85999625 # Replace with your Owner ID
-ADMIN_ID = 79814656 # Replace with your Admin ID (can be same as Owner)
-YOUR_USERNAME = '@ViramXbro' # Replace with your Telegram username (without the @)
-UPDATE_CHANNEL = 't.me/VikrXbro' # Replace with your update channel link
+TOKEN = '8937605213:AAHIAhitrIfy1YS3G6HEe9Gud2aB8LIatiw' # Replace with your actual token
+OWNER_ID = 7981498656 # Replace with your Owner ID
+ADMIN_ID = 7462418416 # Replace with your Admin ID (can be same as Owner)
+YOUR_USERNAME = '@ARMAAN_x7x' # Replace with your Telegram username (without the @)
+UPDATE_CHANNEL = 't.me/ARMAAN_x7x' # Replace with your update channel link
 
 # Folder setup - using absolute paths
 BASE_DIR = os.path.abspath(os.path.dirname(__file__)) # Get script's directory
