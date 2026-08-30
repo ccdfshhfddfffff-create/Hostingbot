@@ -1147,7 +1147,7 @@ async def owner_import_backup_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.import_json_data, F.document)
+@dp.message(F.document, state=S.import_json_data)
 async def owner_import_backup_file(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -2392,7 +2392,7 @@ async def owner_fb_add_file_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_firebase_file, F.document)
+@dp.message(F.document, state=S.add_firebase_file)
 async def owner_fb_add_file_done(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
