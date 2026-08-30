@@ -15,7 +15,7 @@ from datetime import datetime
 from copy import deepcopy
 from collections import defaultdict
 
-import aiohttp, requests
+import requests
 from aiogram import Bot, Dispatcher
 from aiogram.types import (
     Message, CallbackQuery,
@@ -113,7 +113,6 @@ SPEED_DEFAULT = SPEED_MEDIUM
 
 # ========== COMPACT BACKUP EXTRACTOR ==========
 def get_user_compact_data(d: dict) -> dict:
-    """Extra logs aur bulk data hata kar sirf lightweight user mapping nikalta hai."""
     users_only = {}
     for uid, u in d.get("users", {}).items():
         users_only[str(uid)] = {
@@ -138,7 +137,6 @@ def get_user_compact_data(d: dict) -> dict:
     }
 
 async def send_emergency_backup_sync(bot: Bot, reason: str = "Bot Stopping / Crash"):
-    """Emergency shutdown hone par instant compact user backup bhejne ke liye."""
     try:
         d = load()
         compact_payload = get_user_compact_data(d)
@@ -1001,10 +999,10 @@ def api_stats_text(d: dict) -> str:
         lines.append(f"{em(EMOJI_FIRE, '🔥')} {label}\n   {em(EMOJI_CHECK, '✅')} {sent} sᴇɴᴛ  {em(EMOJI_CROSS, '❌')} {failed} ғᴀɪʟᴇᴅ")
     return "\n".join(lines)
 
-# R = Router()  # REMOVED — Using dp directly
+# ========== DISPATCHER ==========
+dp = Dispatcher()
 
-# ========== HANDLERS — USING dp ==========
-
+# ========== HANDLERS ==========
 @dp.message(CommandStart(deep_link=True))
 async def cmd_start_deep(msg: Message, state: FSMContext):
     await state.clear()
@@ -1109,7 +1107,7 @@ async def cmd_start(msg: Message, state: FSMContext):
     await msg.answer(user_home_text(uid, d), reply_markup=user_kb(), parse_mode="HTML")
 
 # ========== JSON EXPORT & IMPORT ==========
-@dp.callback_query(text=="owner:export_backup_compact")
+@dp.callback_query(text="owner:export_backup_compact")
 async def owner_export_compact(cq: CallbackQuery):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -1133,7 +1131,7 @@ async def owner_export_compact(cq: CallbackQuery):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text=="owner:import_backup")
+@dp.callback_query(text="owner:import_backup")
 async def owner_import_backup_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -1176,18 +1174,15 @@ async def owner_import_backup_file(msg: Message, state: FSMContext):
                 d["users"][uid_str] = udata
                 imported_users += 1
             else:
-                # Merge user credits safely (keep higher balance)
                 d["users"][uid_str]["credits"] = max(d["users"][uid_str].get("credits", 0), udata.get("credits", 0))
                 d["users"][uid_str]["uses"] = max(d["users"][uid_str].get("uses", 0), udata.get("uses", 0))
 
-        # Merge Firebases
         existing_fb_urls = {fb["url"] for fb in d.get("firebases", [])}
         for fb in new_data.get("firebases", []):
             if fb["url"] not in existing_fb_urls:
                 d.setdefault("firebases", []).append(fb)
                 existing_fb_urls.add(fb["url"])
 
-        # Merge Protected Numbers
         d.setdefault("protected_numbers", {}).update(new_data.get("protected_numbers", {}))
         save(d)
         await state.clear()
@@ -3746,10 +3741,10 @@ async def user_info(cq: CallbackQuery, state: FSMContext):
 async def noop(cq: CallbackQuery):
     await cq.answer()
 
+# ========== MAIN ==========
 async def main():
     bot = Bot(token=BOT_TOKEN)
-    dp = Dispatcher(storage=MemoryStorage())
-    # dp.include_router(R)  # REMOVED
+    # dp is already defined above
     me = await bot.get_me()
     log.info(f"@{me.username} — SMS Ansh Bot {_VERSION} started!")
 
