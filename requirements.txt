@@ -2,7 +2,3 @@ aiogram==2.25.1
 aiofiles==23.2.1
 requests==2.31.0
 python-dotenv==1.0.0
-pyTelegramBotAPI==4.16.1
-psutil==5.9.8
-urllib3==2.2.1
-Flask==3.0.2
