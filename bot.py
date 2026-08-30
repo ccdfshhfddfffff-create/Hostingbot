@@ -33,7 +33,7 @@ except ImportError:
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # --- Configuration ---
-TOKEN = '8941332794:AAHlF4mXbD8eEaM-urrEqB1oqg_SLZvGvDU'  # <-- Yahan apna Telegram bot token paste karo
+TOKEN = '8974103237:AAE-wkMY4XWpg3QWJi9yAYFGE21ZvV3lTmA'  # <-- Yahan apna Telegram bot token paste karo
 OWNER_ID = int(os.environ.get('OWNER_ID', '8800051631'))
 ADMIN_ID = int(os.environ.get('ADMIN_ID', str(OWNER_ID)))
 YOUR_USERNAME = os.environ.get('OWNER_USERNAME', '@y4ckb')
