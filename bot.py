@@ -25,7 +25,7 @@ from aiogram.types import (
     FSInputFile,
     BufferedInputFile
 )
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandStart, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.storage.memory import MemoryStorage
@@ -1147,7 +1147,7 @@ async def owner_import_backup_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(F.document, state=S.import_json_data)
+@dp.message(F.document, StateFilter(S.import_json_data))
 async def owner_import_backup_file(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -1240,7 +1240,7 @@ async def user_send_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.send_number)
+@dp.message(StateFilter(S.send_number))
 async def user_got_number(msg: Message, state: FSMContext):
     number = msg.text.strip()
     if not number.replace("+", "").replace(" ", "").isdigit() or len(number) < 7:
@@ -1265,7 +1265,7 @@ async def user_got_number(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.send_message)
+@dp.message(StateFilter(S.send_message))
 async def user_got_message(msg: Message, state: FSMContext):
     await state.update_data(message=msg.text.strip())
     await state.set_state(S.send_speed)
@@ -1313,7 +1313,7 @@ async def user_speed_selected(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.send_count)
+@dp.message(StateFilter(S.send_count))
 async def user_got_count(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
@@ -1373,7 +1373,7 @@ async def owner_send_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.owner_send_number)
+@dp.message(StateFilter(S.owner_send_number))
 async def owner_got_number(msg: Message, state: FSMContext):
     number = msg.text.strip()
     if not number.replace("+", "").replace(" ", "").isdigit() or len(number) < 7:
@@ -1389,7 +1389,7 @@ async def owner_got_number(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.owner_send_message)
+@dp.message(StateFilter(S.owner_send_message))
 async def owner_got_message(msg: Message, state: FSMContext):
     await state.update_data(message=msg.text.strip())
     await state.set_state(S.owner_send_speed)
@@ -1429,7 +1429,7 @@ async def owner_speed_selected(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.owner_send_count)
+@dp.message(StateFilter(S.owner_send_count))
 async def owner_got_count(msg: Message, state: FSMContext):
     fsmd = await state.get_data()
     try:
@@ -1467,7 +1467,7 @@ async def admin_send_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.admin_send_number)
+@dp.message(StateFilter(S.admin_send_number))
 async def admin_got_number(msg: Message, state: FSMContext):
     number = msg.text.strip()
     if not number.replace("+", "").replace(" ", "").isdigit() or len(number) < 7:
@@ -1494,7 +1494,7 @@ async def admin_got_number(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.admin_send_message)
+@dp.message(StateFilter(S.admin_send_message))
 async def admin_got_message(msg: Message, state: FSMContext):
     await state.update_data(message=msg.text.strip())
     await state.set_state(S.admin_send_speed)
@@ -1534,7 +1534,7 @@ async def admin_speed_selected(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.admin_send_count)
+@dp.message(StateFilter(S.admin_send_count))
 async def admin_got_count(msg: Message, state: FSMContext):
     fsmd = await state.get_data()
     try:
@@ -1823,7 +1823,7 @@ async def owner_protect_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.protect_number)
+@dp.message(StateFilter(S.protect_number))
 async def owner_protect_done(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
@@ -1957,7 +1957,7 @@ async def owner_track_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.track_number)
+@dp.message(StateFilter(S.track_number))
 async def owner_track_done(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
@@ -2020,7 +2020,7 @@ async def owner_add_all_credits_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_all_credits_amount)
+@dp.message(StateFilter(S.add_all_credits_amount))
 async def owner_add_all_credits_done(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
@@ -2092,7 +2092,7 @@ async def owner_deduct_all_credits_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.deduct_all_credits_amount)
+@dp.message(StateFilter(S.deduct_all_credits_amount))
 async def owner_deduct_all_credits_confirm(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
@@ -2205,7 +2205,7 @@ async def user_transfer_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.transfer_credits_uid)
+@dp.message(StateFilter(S.transfer_credits_uid))
 async def user_transfer_uid(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
@@ -2242,7 +2242,7 @@ async def user_transfer_uid(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.transfer_credits_amount)
+@dp.message(StateFilter(S.transfer_credits_amount))
 async def user_transfer_amount(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
@@ -2339,7 +2339,7 @@ async def owner_fb_add_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_firebase)
+@dp.message(StateFilter(S.add_firebase))
 async def owner_fb_add_done(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
@@ -2392,7 +2392,7 @@ async def owner_fb_add_file_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(F.document, state=S.add_firebase_file)
+@dp.message(F.document, StateFilter(S.add_firebase_file))
 async def owner_fb_add_file_done(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -2462,7 +2462,7 @@ async def owner_fb_add_file_done(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_firebase_file)
+@dp.message(StateFilter(S.add_firebase_file))
 async def owner_fb_add_file_invalid(msg: Message):
     await msg.answer(f"{em(EMOJI_CROSS, '❌')} Kripya ek valid `.txt` document file upload karein!", parse_mode="HTML")
 
@@ -2562,7 +2562,7 @@ async def owner_owners_add_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_owner)
+@dp.message(StateFilter(S.add_owner))
 async def owner_owners_add_done(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -2640,7 +2640,7 @@ async def owner_admins_add_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_admin)
+@dp.message(StateFilter(S.add_admin))
 async def owner_admins_add_done(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -2739,7 +2739,7 @@ async def panel_ban_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.ban_user)
+@dp.message(StateFilter(S.ban_user))
 async def panel_ban_done(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
@@ -2819,7 +2819,7 @@ async def panel_broadcast_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.broadcast)
+@dp.message(StateFilter(S.broadcast))
 async def panel_broadcast_do(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
@@ -2965,7 +2965,7 @@ async def owner_fj_add_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.fj_add_channel)
+@dp.message(StateFilter(S.fj_add_channel))
 async def owner_fj_add_channel(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -2986,7 +2986,7 @@ async def owner_fj_add_channel(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.fj_add_link)
+@dp.message(StateFilter(S.fj_add_link))
 async def owner_fj_add_link(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -3098,7 +3098,7 @@ async def owner_pricing_add_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_plan_name)
+@dp.message(StateFilter(S.add_plan_name))
 async def owner_pricing_name(msg: Message, state: FSMContext):
     if not is_owner(msg.from_user.id, load()):
         await state.clear()
@@ -3111,7 +3111,7 @@ async def owner_pricing_name(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_plan_price)
+@dp.message(StateFilter(S.add_plan_price))
 async def owner_pricing_price(msg: Message, state: FSMContext):
     if not is_owner(msg.from_user.id, load()):
         await state.clear()
@@ -3129,7 +3129,7 @@ async def owner_pricing_price(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_plan_credits)
+@dp.message(StateFilter(S.add_plan_credits))
 async def owner_pricing_credits(msg: Message, state: FSMContext):
     if not is_owner(msg.from_user.id, load()):
         await state.clear()
@@ -3148,7 +3148,7 @@ async def owner_pricing_credits(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_plan_link)
+@dp.message(StateFilter(S.add_plan_link))
 async def owner_pricing_link(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -3245,7 +3245,7 @@ async def owner_redeem_gen_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.gen_redeem_credits)
+@dp.message(StateFilter(S.gen_redeem_credits))
 async def owner_redeem_credits(msg: Message, state: FSMContext):
     if not is_owner(msg.from_user.id, load()):
         await state.clear()
@@ -3263,7 +3263,7 @@ async def owner_redeem_credits(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.gen_redeem_uses)
+@dp.message(StateFilter(S.gen_redeem_uses))
 async def owner_redeem_uses(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -3351,7 +3351,7 @@ async def owner_credits_add_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_credits_uid)
+@dp.message(StateFilter(S.add_credits_uid))
 async def owner_credits_add_uid(msg: Message, state: FSMContext):
     if not is_owner(msg.from_user.id, load()):
         await state.clear()
@@ -3369,7 +3369,7 @@ async def owner_credits_add_uid(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.add_credits_amount)
+@dp.message(StateFilter(S.add_credits_amount))
 async def owner_credits_add_amount(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -3414,7 +3414,7 @@ async def owner_credits_deduct_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.deduct_credits_uid)
+@dp.message(StateFilter(S.deduct_credits_uid))
 async def owner_credits_deduct_uid(msg: Message, state: FSMContext):
     if not is_owner(msg.from_user.id, load()):
         await state.clear()
@@ -3432,7 +3432,7 @@ async def owner_credits_deduct_uid(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.deduct_credits_amount)
+@dp.message(StateFilter(S.deduct_credits_amount))
 async def owner_credits_deduct_amount(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -3503,7 +3503,7 @@ async def owner_settings_ref(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.set_ref_credits)
+@dp.message(StateFilter(S.set_ref_credits))
 async def owner_settings_ref_done(msg: Message, state: FSMContext):
     d = load()
     if not is_owner(msg.from_user.id, d):
@@ -3612,7 +3612,7 @@ async def user_redeem_start(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.message(state=S.redeem_code)
+@dp.message(StateFilter(S.redeem_code))
 async def user_redeem_done(msg: Message, state: FSMContext):
     d = load()
     uid = msg.from_user.id
