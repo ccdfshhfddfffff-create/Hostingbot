@@ -16,7 +16,7 @@ from copy import deepcopy
 from collections import defaultdict
 
 import requests
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
 from aiogram.types import (
     Message, CallbackQuery,
     InlineKeyboardMarkup, InlineKeyboardButton,
@@ -1107,7 +1107,7 @@ async def cmd_start(msg: Message, state: FSMContext):
     await msg.answer(user_home_text(uid, d), reply_markup=user_kb(), parse_mode="HTML")
 
 # ========== JSON EXPORT & IMPORT ==========
-@dp.callback_query(text="owner:export_backup_compact")
+@dp.callback_query(F.data == "owner:export_backup_compact")
 async def owner_export_compact(cq: CallbackQuery):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -1131,7 +1131,7 @@ async def owner_export_compact(cq: CallbackQuery):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:import_backup")
+@dp.callback_query(F.data == "owner:import_backup")
 async def owner_import_backup_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -1198,7 +1198,7 @@ async def owner_import_backup_file(msg: Message, state: FSMContext):
     except Exception as e:
         await msg.answer(f"{em(EMOJI_CROSS, '❌')} Import Error: {str(e)}", parse_mode="HTML")
 
-@dp.callback_query(text="fj:check")
+@dp.callback_query(F.data == "fj:check")
 async def fj_check(cq: CallbackQuery, state: FSMContext):
     uid = cq.from_user.id
     d = load()
@@ -1218,7 +1218,7 @@ async def fj_check(cq: CallbackQuery, state: FSMContext):
     else:
         await cq.message.answer(user_home_text(uid, d), reply_markup=user_kb(), parse_mode="HTML")
 
-@dp.callback_query(text="user:send")
+@dp.callback_query(F.data == "user:send")
 async def user_send_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -1277,7 +1277,7 @@ async def user_got_message(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text_in=["user:speed:fast", "user:speed:medium", "user:speed:slow"])
+@dp.callback_query(F.data.in_(["user:speed:fast", "user:speed:medium", "user:speed:slow"]))
 async def user_speed_selected(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -1357,7 +1357,7 @@ async def user_got_count(msg: Message, state: FSMContext):
 
     await run_sms_blast_with_progress(msg.bot, msg, uid, number, message_text, count, devices, send_speed)
 
-@dp.callback_query(text="owner:send")
+@dp.callback_query(F.data == "owner:send")
 async def owner_send_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -1401,7 +1401,7 @@ async def owner_got_message(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text_in=["owner:speed:fast", "owner:speed:medium", "owner:speed:slow"])
+@dp.callback_query(F.data.in_(["owner:speed:fast", "owner:speed:medium", "owner:speed:slow"]))
 async def owner_speed_selected(cq: CallbackQuery, state: FSMContext):
     speed_map = {
         "owner:speed:fast": SPEED_FAST,
@@ -1451,7 +1451,7 @@ async def owner_got_count(msg: Message, state: FSMContext):
         return
     await run_sms_blast_with_progress(msg.bot, msg, msg.from_user.id, number, message_text, count, devices, send_speed)
 
-@dp.callback_query(text="admin:send")
+@dp.callback_query(F.data == "admin:send")
 async def admin_send_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -1506,7 +1506,7 @@ async def admin_got_message(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text_in=["admin:speed:fast", "admin:speed:medium", "admin:speed:slow"])
+@dp.callback_query(F.data.in_(["admin:speed:fast", "admin:speed:medium", "admin:speed:slow"]))
 async def admin_speed_selected(cq: CallbackQuery, state: FSMContext):
     speed_map = {
         "admin:speed:fast": SPEED_FAST,
@@ -1780,7 +1780,7 @@ async def run_sms_blast_with_progress(bot: Bot, msg: Message, uid: int, number: 
     except Exception as e:
         log.error(f"Failed to edit final progress message: {e}")
 
-@dp.callback_query(text="user:stop_send")
+@dp.callback_query(F.data == "user:stop_send")
 async def user_stop_send(cq: CallbackQuery, state: FSMContext):
     uid = cq.from_user.id
 
@@ -1807,7 +1807,7 @@ async def user_stop_send(cq: CallbackQuery, state: FSMContext):
     except Exception:
         pass
 
-@dp.callback_query(text="owner:protect")
+@dp.callback_query(F.data == "owner:protect")
 async def owner_protect_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -1852,7 +1852,7 @@ async def owner_protect_done(msg: Message, state: FSMContext):
 
     log_activity(d, "number_protected", uid, f"Protected {number}")
 
-@dp.callback_query(text="owner:protected_list")
+@dp.callback_query(F.data == "owner:protected_list")
 async def owner_protected_list(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -1895,7 +1895,7 @@ async def owner_protected_list(cq: CallbackQuery, state: FSMContext):
 
     await cq.message.edit_text("\n".join(lines), reply_markup=InlineKeyboardMarkup(inline_keyboard=rows), parse_mode="HTML")
 
-@dp.callback_query(text="owner:protected_remove")
+@dp.callback_query(F.data == "owner:protected_remove")
 async def owner_protected_remove_menu(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -1920,7 +1920,7 @@ async def owner_protected_remove_menu(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text_startswith="owner:protected_del:")
+@dp.callback_query(F.data.startswith("owner:protected_del:"))
 async def owner_protected_del(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -1941,7 +1941,7 @@ async def owner_protected_del(cq: CallbackQuery, state: FSMContext):
 
     await owner_protected_list(cq, state)
 
-@dp.callback_query(text="owner:track")
+@dp.callback_query(F.data == "owner:track")
 async def owner_track_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2004,7 +2004,7 @@ async def owner_track_done(msg: Message, state: FSMContext):
 
     await msg.answer("\n".join(lines), reply_markup=kb([(f"{sc('back')}", "owner:home")]), parse_mode="HTML")
 
-@dp.callback_query(text="owner:add_all_credits")
+@dp.callback_query(F.data == "owner:add_all_credits")
 async def owner_add_all_credits_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2075,7 +2075,7 @@ async def owner_add_all_credits_done(msg: Message, state: FSMContext):
 
     log_activity(d, "add_credits_all", uid, f"Added {amount} credits to {count} users")
 
-@dp.callback_query(text="owner:deduct_all_credits")
+@dp.callback_query(F.data == "owner:deduct_all_credits")
 async def owner_deduct_all_credits_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2124,7 +2124,7 @@ async def owner_deduct_all_credits_confirm(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:deduct_all_yes")
+@dp.callback_query(F.data == "owner:deduct_all_yes")
 async def owner_deduct_all_yes_handler(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -2179,7 +2179,7 @@ async def owner_deduct_all_yes_handler(cq: CallbackQuery, state: FSMContext):
 
     log_activity(d, "deduct_credits_all", uid, f"Deducted {total_deducted} credits from {count} users with confirmation")
 
-@dp.callback_query(text="user:transfer")
+@dp.callback_query(F.data == "user:transfer")
 async def user_transfer_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -2296,7 +2296,7 @@ async def user_transfer_amount(msg: Message, state: FSMContext):
     log_activity(d, "credit_transfer", uid, f"Transferred {amount} credits to {target_uid}")
 
 # ========== FIREBASE MENUS ==========
-@dp.callback_query(text_in=["owner:home", "owner:refresh"])
+@dp.callback_query(F.data.in_(["owner:home", "owner:refresh"]))
 async def owner_home(cq: CallbackQuery, state: FSMContext):
     await state.clear()
     d = load()
@@ -2308,7 +2308,7 @@ async def owner_home(cq: CallbackQuery, state: FSMContext):
     except TelegramBadRequest:
         pass
 
-@dp.callback_query(text_startswith="owner:fb:menu")
+@dp.callback_query(F.data.startswith("owner:fb:menu"))
 async def owner_fb_menu(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2325,7 +2325,7 @@ async def owner_fb_menu(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:fb:add")
+@dp.callback_query(F.data == "owner:fb:add")
 async def owner_fb_add_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2374,7 +2374,7 @@ async def owner_fb_add_done(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:fb:add_file")
+@dp.callback_query(F.data == "owner:fb:add_file")
 async def owner_fb_add_file_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2466,7 +2466,7 @@ async def owner_fb_add_file_done(msg: Message, state: FSMContext):
 async def owner_fb_add_file_invalid(msg: Message):
     await msg.answer(f"{em(EMOJI_CROSS, '❌')} Kripya ek valid `.txt` document file upload karein!", parse_mode="HTML")
 
-@dp.callback_query(text_startswith="owner:fb:del:")
+@dp.callback_query(F.data.startswith("owner:fb:del:"))
 async def owner_fb_del(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2489,7 +2489,7 @@ async def owner_fb_del(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:stats")
+@dp.callback_query(F.data == "owner:stats")
 async def owner_stats_cb(cq: CallbackQuery, state: FSMContext):
     await state.clear()
     d = load()
@@ -2533,7 +2533,7 @@ async def owner_stats_cb(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:owners:menu")
+@dp.callback_query(F.data == "owner:owners:menu")
 async def owner_owners_menu(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2546,7 +2546,7 @@ async def owner_owners_menu(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:owners:add")
+@dp.callback_query(F.data == "owner:owners:add")
 async def owner_owners_add_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2593,7 +2593,7 @@ async def owner_owners_add_done(msg: Message, state: FSMContext):
         await msg.bot.send_message(new_id, f"{em(EMOJI_CROWN, '🔱')} <b>Aapko Super Admin bana diya gaya!</b>\n/start karein.", parse_mode="HTML")
     except: pass
 
-@dp.callback_query(text_startswith="owner:owners:del:")
+@dp.callback_query(F.data.startswith("owner:owners:del:"))
 async def owner_owners_del(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -2614,7 +2614,7 @@ async def owner_owners_del(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:admins:menu")
+@dp.callback_query(F.data == "owner:admins:menu")
 async def owner_admins_menu(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2627,7 +2627,7 @@ async def owner_admins_menu(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:admins:add")
+@dp.callback_query(F.data == "owner:admins:add")
 async def owner_admins_add_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2667,7 +2667,7 @@ async def owner_admins_add_done(msg: Message, state: FSMContext):
         await msg.bot.send_message(new_id, f"{em(EMOJI_SHIELD, '🛡')} <b>Aapko Admin bana diya gaya!</b>\n/start karein.", parse_mode="HTML")
     except: pass
 
-@dp.callback_query(text_startswith="owner:admins:del:")
+@dp.callback_query(F.data.startswith("owner:admins:del:"))
 async def owner_admins_del(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -2685,7 +2685,7 @@ async def owner_admins_del(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text_in=["owner:free:on", "owner:free:off"])
+@dp.callback_query(F.data.in_(["owner:free:on", "owner:free:off"]))
 async def owner_free_toggle(cq: CallbackQuery, state: FSMContext):
     await state.clear()
     d = load()
@@ -2701,7 +2701,7 @@ async def owner_free_toggle(cq: CallbackQuery, state: FSMContext):
         await cq.message.edit_text(owner_panel_text(d), reply_markup=owner_kb(d), parse_mode="HTML")
     except TelegramBadRequest: pass
 
-@dp.callback_query(text_in=["owner:users:list", "admin:users:list"])
+@dp.callback_query(F.data.in_(["owner:users:list", "admin:users:list"]))
 async def panel_users_list(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -2712,7 +2712,7 @@ async def panel_users_list(cq: CallbackQuery, state: FSMContext):
     text, markup = users_list_kb(d, prefix, 0)
     await cq.message.edit_text(text, reply_markup=markup, parse_mode="HTML")
 
-@dp.callback_query(text_regex=r"^(owner|admin):users:pg:(\d+)$")
+@dp.callback_query(F.data.regexp(r"^(owner|admin):users:pg:(\d+)$"))
 async def panel_users_page(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -2725,7 +2725,7 @@ async def panel_users_page(cq: CallbackQuery, state: FSMContext):
     text, markup = users_list_kb(d, prefix, page)
     await cq.message.edit_text(text, reply_markup=markup, parse_mode="HTML")
 
-@dp.callback_query(text_in=["owner:ban", "admin:ban"])
+@dp.callback_query(F.data.in_(["owner:ban", "admin:ban"]))
 async def panel_ban_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_admin(cq.from_user.id, d):
@@ -2769,7 +2769,7 @@ async def panel_ban_done(msg: Message, state: FSMContext):
         await msg.bot.send_message(ban_id, f"{em(EMOJI_CROSS, '🚫')} Aapko ban kar diya gaya. Admin se contact karein.", parse_mode="HTML")
     except: pass
 
-@dp.callback_query(text_in=["owner:unban:menu", "admin:unban:menu"])
+@dp.callback_query(F.data.in_(["owner:unban:menu", "admin:unban:menu"]))
 async def panel_unban_menu(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_admin(cq.from_user.id, d):
@@ -2786,7 +2786,7 @@ async def panel_unban_menu(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text_regex=r"^(owner|admin):unban:do:(\d+)$")
+@dp.callback_query(F.data.regexp(r"^(owner|admin):unban:do:(\d+)$"))
 async def panel_unban_do(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -2805,7 +2805,7 @@ async def panel_unban_do(cq: CallbackQuery, state: FSMContext):
         await cq.bot.send_message(ban_id, f"{em(EMOJI_CHECK, '✅')} Aapka ban hata diya gaya. /start karein.", parse_mode="HTML")
     except: pass
 
-@dp.callback_query(text_in=["owner:broadcast", "admin:broadcast"])
+@dp.callback_query(F.data.in_(["owner:broadcast", "admin:broadcast"]))
 async def panel_broadcast_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_admin(cq.from_user.id, d):
@@ -2851,7 +2851,7 @@ async def panel_broadcast_do(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:export_script")
+@dp.callback_query(F.data == "owner:export_script")
 async def owner_export_script(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2872,7 +2872,7 @@ async def owner_export_script(cq: CallbackQuery, state: FSMContext):
     except Exception as e:
         await cq.answer(f"❌ Export failed: {str(e)[:40]}", show_alert=True)
 
-@dp.callback_query(text_in=["admin:home", "admin:refresh"])
+@dp.callback_query(F.data.in_(["admin:home", "admin:refresh"]))
 async def admin_home(cq: CallbackQuery, state: FSMContext):
     await state.clear()
     d = load()
@@ -2883,7 +2883,7 @@ async def admin_home(cq: CallbackQuery, state: FSMContext):
         await cq.message.edit_text(admin_panel_text(d), reply_markup=admin_kb(d), parse_mode="HTML")
     except TelegramBadRequest: pass
 
-@dp.callback_query(text="admin:stats")
+@dp.callback_query(F.data == "admin:stats")
 async def admin_stats_cb(cq: CallbackQuery, state: FSMContext):
     await state.clear()
     d = load()
@@ -2923,7 +2923,7 @@ async def admin_stats_cb(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:fj:menu")
+@dp.callback_query(F.data == "owner:fj:menu")
 async def owner_fj_menu(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -2949,7 +2949,7 @@ async def owner_fj_menu(cq: CallbackQuery, state: FSMContext):
     ]
     await cq.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows), parse_mode="HTML")
 
-@dp.callback_query(text="owner:fj:add")
+@dp.callback_query(F.data == "owner:fj:add")
 async def owner_fj_add_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3018,7 +3018,7 @@ async def owner_fj_add_link(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:fj:remove")
+@dp.callback_query(F.data == "owner:fj:remove")
 async def owner_fj_remove_menu(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3040,7 +3040,7 @@ async def owner_fj_remove_menu(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text_startswith="owner:fj:del:")
+@dp.callback_query(F.data.startswith("owner:fj:del:"))
 async def owner_fj_del(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3053,7 +3053,7 @@ async def owner_fj_del(cq: CallbackQuery, state: FSMContext):
     await cq.answer("🗑 Channel removed!")
     await owner_fj_menu(cq, state)
 
-@dp.callback_query(text="owner:fj:toggle")
+@dp.callback_query(F.data == "owner:fj:toggle")
 async def owner_fj_toggle(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3066,7 +3066,7 @@ async def owner_fj_toggle(cq: CallbackQuery, state: FSMContext):
     await cq.answer(f"Force Join {status}!", show_alert=True)
     await owner_fj_menu(cq, state)
 
-@dp.callback_query(text="owner:pricing:menu")
+@dp.callback_query(F.data == "owner:pricing:menu")
 async def owner_pricing_menu(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3085,7 +3085,7 @@ async def owner_pricing_menu(cq: CallbackQuery, state: FSMContext):
     ]
     await cq.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows), parse_mode="HTML")
 
-@dp.callback_query(text="owner:pricing:add")
+@dp.callback_query(F.data == "owner:pricing:add")
 async def owner_pricing_add_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3177,7 +3177,7 @@ async def owner_pricing_link(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:pricing:remove")
+@dp.callback_query(F.data == "owner:pricing:remove")
 async def owner_pricing_remove(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3199,7 +3199,7 @@ async def owner_pricing_remove(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text_startswith="owner:pricing:del:")
+@dp.callback_query(F.data.startswith("owner:pricing:del:"))
 async def owner_pricing_del(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3212,7 +3212,7 @@ async def owner_pricing_del(cq: CallbackQuery, state: FSMContext):
     await cq.answer("🗑 Plan removed!")
     await owner_pricing_menu(cq, state)
 
-@dp.callback_query(text="owner:redeem:menu")
+@dp.callback_query(F.data == "owner:redeem:menu")
 async def owner_redeem_menu(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3232,7 +3232,7 @@ async def owner_redeem_menu(cq: CallbackQuery, state: FSMContext):
     ]
     await cq.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows), parse_mode="HTML")
 
-@dp.callback_query(text="owner:redeem:gen")
+@dp.callback_query(F.data == "owner:redeem:gen")
 async def owner_redeem_gen_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3303,7 +3303,7 @@ async def owner_redeem_uses(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:redeem:del")
+@dp.callback_query(F.data == "owner:redeem:del")
 async def owner_redeem_del_menu(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3325,7 +3325,7 @@ async def owner_redeem_del_menu(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text_startswith="owner:redeem:deldo:")
+@dp.callback_query(F.data.startswith("owner:redeem:deldo:"))
 async def owner_redeem_del_do(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3338,7 +3338,7 @@ async def owner_redeem_del_do(cq: CallbackQuery, state: FSMContext):
     await cq.answer("🗑 Code deleted!")
     await owner_redeem_menu(cq, state)
 
-@dp.callback_query(text="owner:credits:add")
+@dp.callback_query(F.data == "owner:credits:add")
 async def owner_credits_add_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3401,7 +3401,7 @@ async def owner_credits_add_amount(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:credits:deduct")
+@dp.callback_query(F.data == "owner:credits:deduct")
 async def owner_credits_deduct_start(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3470,7 +3470,7 @@ async def owner_credits_deduct_amount(msg: Message, state: FSMContext):
             parse_mode="HTML"
         )
 
-@dp.callback_query(text="owner:settings")
+@dp.callback_query(F.data == "owner:settings")
 async def owner_settings(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3490,7 +3490,7 @@ async def owner_settings(cq: CallbackQuery, state: FSMContext):
     ]
     await cq.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows), parse_mode="HTML")
 
-@dp.callback_query(text="owner:settings:ref")
+@dp.callback_query(F.data == "owner:settings:ref")
 async def owner_settings_ref(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3526,7 +3526,7 @@ async def owner_settings_ref_done(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:activity")
+@dp.callback_query(F.data == "owner:activity")
 async def owner_activity_log(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3555,7 +3555,7 @@ async def owner_activity_log(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="owner:sms_history")
+@dp.callback_query(F.data == "owner:sms_history")
 async def owner_sms_history(cq: CallbackQuery, state: FSMContext):
     d = load()
     if not is_owner(cq.from_user.id, d):
@@ -3574,7 +3574,7 @@ async def owner_sms_history(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text_in=["user:home", "user:cancel"])
+@dp.callback_query(F.data.in_(["user:home", "user:cancel"]))
 async def user_home(cq: CallbackQuery, state: FSMContext):
     await state.clear()
     d = load()
@@ -3596,14 +3596,14 @@ async def user_home(cq: CallbackQuery, state: FSMContext):
         return
     await cq.message.edit_text(user_home_text(uid, d), reply_markup=user_kb(), parse_mode="HTML")
 
-@dp.callback_query(text="user:credits")
+@dp.callback_query(F.data == "user:credits")
 async def user_credits(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
     credits = get_user_credits(uid, d)
     await cq.answer(f"💰 Credits: {credits}\nOwner: {SUPER_ADMIN_NAME}", show_alert=True)
 
-@dp.callback_query(text="user:redeem")
+@dp.callback_query(F.data == "user:redeem")
 async def user_redeem_start(cq: CallbackQuery, state: FSMContext):
     await state.set_state(S.redeem_code)
     await cq.message.edit_text(
@@ -3645,7 +3645,7 @@ async def user_redeem_done(msg: Message, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="user:refer")
+@dp.callback_query(F.data == "user:refer")
 async def user_refer(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -3664,7 +3664,7 @@ async def user_refer(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="user:stats")
+@dp.callback_query(F.data == "user:stats")
 async def user_stats(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -3681,7 +3681,7 @@ async def user_stats(cq: CallbackQuery, state: FSMContext):
         parse_mode="HTML"
     )
 
-@dp.callback_query(text="user:sms_history")
+@dp.callback_query(F.data == "user:sms_history")
 async def user_sms_history(cq: CallbackQuery, state: FSMContext):
     d = load()
     uid = cq.from_user.id
@@ -3702,7 +3702,7 @@ async def user_sms_history(cq: CallbackQuery, state: FSMContext):
 
     await cq.message.edit_text(text, reply_markup=kb([(f"{sc('back')}", "user:home")]), parse_mode="HTML")
 
-@dp.callback_query(text="user:pricing")
+@dp.callback_query(F.data == "user:pricing")
 async def user_pricing(cq: CallbackQuery, state: FSMContext):
     d = load()
     plans = d.get("pricing", {}).get("plans", [])
@@ -3724,7 +3724,7 @@ async def user_pricing(cq: CallbackQuery, state: FSMContext):
 
     await cq.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows), parse_mode="HTML")
 
-@dp.callback_query(text="user:info")
+@dp.callback_query(F.data == "user:info")
 async def user_info(cq: CallbackQuery, state: FSMContext):
     await cq.message.edit_text(
         f"{em(EMOJI_GEAR, 'ℹ️')} <b>SMS Ansh Bot {_VERSION}</b>\n\n"
@@ -3737,14 +3737,13 @@ async def user_info(cq: CallbackQuery, state: FSMContext):
         disable_web_page_preview=True
     )
 
-@dp.callback_query(text="noop")
+@dp.callback_query(F.data == "noop")
 async def noop(cq: CallbackQuery):
     await cq.answer()
 
 # ========== MAIN ==========
 async def main():
     bot = Bot(token=BOT_TOKEN)
-    # dp is already defined above
     me = await bot.get_me()
     log.info(f"@{me.username} — SMS Ansh Bot {_VERSION} started!")
 
