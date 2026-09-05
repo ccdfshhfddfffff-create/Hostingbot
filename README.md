@@ -1,2 +1,0 @@
-# Hostingbot
-FREE HOST
